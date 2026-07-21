@@ -1,0 +1,32 @@
+{
+  "id": "ab7c3318-f2dc-4d50-8db9-87732a9715e8",
+  "generation": 7,
+  "iteration": 88,
+  "timestamp": 1781744926.388609,
+  "parent_id": "5f7c3c30-8604-4782-b446-5a299c5a7368",
+  "metrics": {
+    "combined_score": 0.669726797101926,
+    "estimated_Cd": 0.201,
+    "drag_force_N": 317.72258437500005,
+    "estimated_drag_area_m2": 0.5763675,
+    "frontal_area_m2": 2.8675,
+    "wetted_area_m2": 26.039210867133352,
+    "cabin_volume_m3": 0.8516475000000001,
+    "body_length_m": 5.5,
+    "max_width_m": 1.85,
+    "max_height_m": 1.55,
+    "ride_height_m": 0.08,
+    "nose_roundness": 1.0,
+    "windshield_angle_deg": 25.0,
+    "roof_fraction": 0.2,
+    "backlight_angle_deg": 8.0,
+    "boat_tail_taper_frac": 0.45,
+    "ahmed_slant_Cd_component": 0.265,
+    "clamped_params": 0.0,
+    "feasible": 1.0,
+    "triangle_count": 560.0,
+    "vertex_count": 282.0
+  },
+  "language": "python",
+  "saved_at": 1781746612.9343019
+}

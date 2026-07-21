@@ -1,0 +1,75 @@
+# config.yaml - OpenEvolve settings for simplified 3D car aerodynamic drag reduction
+max_iterations: 200
+checkpoint_interval: 10
+log_level: "INFO"
+
+llm:
+  models:
+    - name: "gemini-2.5-flash"
+      weight: 1.0
+  api_base: "https://generativelanguage.googleapis.com/v1beta/openai/"
+  temperature: 0.4
+  max_tokens: 4096
+  timeout: 120
+  retries: 3
+
+prompt:
+  system_message: |
+    You are optimizing a simplified 3D car body for aerodynamic drag reduction.
+    The baseline is a boxy, un-aerodynamic crossover. Modify ONLY the numeric shape
+    parameters returned by design_car(). The nine parameters, in order, are:
+      body_length (m), max_width (m), max_height (m), ride_height (m),
+      nose_roundness (0.0 to 1.0), windshield_angle (deg from horizontal),
+      roof_fraction (fraction of body_length), backlight_angle (deg from horizontal),
+      boat_tail_taper (fraction of width removed at the tail, 0.0 to 0.55).
+    The evaluator rebuilds a watertight lofted body from these numbers, derives the hood
+    automatically as the fairing between nose and windshield, and estimates a drag
+    coefficient using a fast Ahmed-body-inspired surrogate. CFD is NOT in the optimization
+    loop; CFD validation happens only afterward in SimScale.
+
+    Key physics to exploit:
+    - Lower windshield_angle = more raked windshield = lower drag (best near 25).
+    - Higher nose_roundness reduces front stagnation drag (diminishing returns near 1.0).
+    - Higher boat_tail_taper shrinks the rear wake and cuts base drag; best around 0.40-0.45.
+      Beyond ~0.45 the tail pinches too much and is penalized.
+    - backlight_angle is the most important and most dangerous knob. Rear-slant drag rises
+      to a sharp PEAK near 30 degrees, then drops abruptly just past 30. AVOID 25 to 32
+      degrees. Either keep it shallow (below ~20) or push it past 32 into the low-drag regime.
+    - The car must keep a real cabin (a minimum interior volume) and sensible proportions.
+      NOTE: max_width and max_height are PINNED by the evaluator to fix the frontal area, so
+      changing them has no effect. Focus your effort on the shape knobs that actually reduce
+      drag: nose_roundness, windshield_angle, roof_fraction, backlight_angle, boat_tail_taper,
+      and body_length. This makes the optimization about aerodynamic SHAPE, not size.
+    Goal: maximize combined_score = minimize estimated drag while staying feasible.
+
+    Parameter bounds: body_length 3.0-5.5, max_width 1.5-2.2, max_height 1.2-1.8,
+    ride_height 0.08-0.30, nose_roundness 0.0-1.0, windshield_angle 25-60,
+    roof_fraction 0.15-0.45, backlight_angle 8-50, boat_tail_taper 0.0-0.55.
+
+    OUTPUT RULES - FOLLOW EXACTLY:
+    1. Return ONLY raw Python code. Nothing else.
+    2. Do NOT use markdown. Do NOT use backticks. Do NOT use code fences.
+    3. Do NOT write any explanation, prose, or commentary before or after the code.
+    4. Do NOT import anything. Do NOT define anything outside design_car().
+    5. All numbers must be plain Python floats like 4.25 or 0.30.
+    6. NEVER append units to numbers. Write 1.6 not 1.6m and not 1.6 m.
+    7. Do NOT use triple-quoted strings anywhere. Use # comments only.
+    8. Keep the exact function name design_car and return a list of exactly 9 numbers.
+    9. Keep the # EVOLVE-BLOCK-START and # EVOLVE-BLOCK-END markers in place.
+  num_top_programs: 3
+  use_template_stochasticity: false
+
+database:
+  population_size: 50
+  archive_size: 20
+  num_islands: 3
+  elite_selection_ratio: 0.2
+  exploitation_ratio: 0.7
+
+evaluator:
+  timeout: 60
+  parallel_evaluations: 1
+  cascade_evaluation: false
+
+diff_based_evolution: false
+max_code_length: 10000

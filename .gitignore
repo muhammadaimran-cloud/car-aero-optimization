@@ -1,0 +1,15 @@
+# python junk
+__pycache__/
+*.pyc
+.DS_Store
+
+# duplicate archive
+files.zip
+
+# optimization history — best/ is committed, the rest is bulk
+openevolve_output/checkpoints/
+openevolve_output/logs/
+
+# full-resolution CAD exports too large for the repo (coarse .step + .stl included)
+baseline_car.step
+optimized_car.step
